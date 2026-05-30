@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Upload Image - AgriCure</title>
+
+  <!-- Bootstrap CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+  <!-- Smooth scroll -->
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: linear-gradient(to bottom right, #f8fff4, #e4f5e1);
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .navbar {
+      transition: all 0.3s ease-in-out;
+    }
+
+    .navbar-nav .nav-link {
+      transition: color 0.3s ease;
+    }
+
+    .navbar-nav .nav-link:hover,
+    .navbar-nav .nav-link.active {
+      color: #2e7d32 !important;
+      font-weight: 600;
+    }
+
+    .intro {
+      max-width: 800px;
+      margin: 60px auto 20px;
+      text-align: center;
+      color: #2e7d32;
+      transition: all 0.3s ease-in-out;
+    }
+
+    .intro h1 {
+      font-weight: 800;
+      font-size: 2.5rem;
+    }
+
+    .intro p {
+      color: #444;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .upload-container {
+      max-width: 600px;
+      margin: 30px auto;
+      background-color: #fff;
+      border-radius: 20px;
+      padding: 35px;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .upload-container:hover {
+      transform: scale(1.02);
+      box-shadow: 0 20px 35px rgba(0,0,0,0.15);
+    }
+
+    .custom-file-input {
+      border: 2px dashed #c8e6c9;
+      padding: 40px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      border-radius: 12px;
+      color: #2e7d32;
+      font-weight: 500;
+    }
+
+    .custom-file-input:hover {
+      background-color: #f1f8e9;
+    }
+
+    /* hide the actual file input but keep it accessible */
+    .form-control[type="file"] {
+      display: none;
+    }
+
+    .preview img {
+      max-width: 100%;
+      margin-top: 15px;
+      border-radius: 10px;
+      display: block;
+      border: 2px solid #c8e6c9;
+    }
+
+    .btn-primary {
+      background-color: #388e3c;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background-color: #2e7d32;
+    }
+
+    .card-box {
+      transition: all 0.3s ease;
+      background-color: #f5fdf6;
+      border-left: 4px solid #66bb6a;
+    }
+
+    .card-box:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    }
+
+    .info-highlight {
+      background: #e8f5e9;
+      border-left: 6px solid #66bb6a;
+      padding: 25px;
+      border-radius: 12px;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .info-highlight:hover {
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    @media (max-width: 767px) {
+      .intro h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+
+<body data-bs-spy="scroll" data-bs-target=".navbar" data-bs-offset="70" tabindex="0">
+  <div id="app">
+    <nav class="navbar navbar-expand-lg bg-white border-bottom py-2 sticky-top shadow-sm">
+      <div class="container-fluid d-flex justify-content-between align-items-center">
+        <a class="navbar-brand d-flex align-items-center ms-3" href="#">
+          <span class="fw-bold fs-4 ms-2 text-success">🌿 AgriCure</span>
+        </a>
+        <button class="navbar-toggler ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mobileMenu">
+          <ul class="navbar-nav mx-auto gap-lg-4 text-center">
+            <li class="nav-item"><a class="nav-link fw-bold text-dark" href="#home">Home</a></li>
+            <li class="nav-item"><a class="nav-link fw-bold text-dark" href="#awareness">Awareness</a></li>
+            <li class="nav-item"><a class="nav-link fw-bold text-dark" href="#chatbot">Chat With Us</a></li>
+          </ul>
+        </div>
+        <div class="d-none d-lg-flex align-items-center me-3">
+          <a href="#" class="btn btn-dark text-white">Get the App</a>
+        </div>
+      </div>
+    </nav>
+
+    <section id="home" class="intro">
+      <h1>🌿</h1>
+      <h1>Welcome to AgriCure</h1>
+      <p>
+        Upload a clear image of your affected crop area and let our AI diagnose the plant disease with treatment recommendations.
+      </p>
+    </section>
+
+    <!-- UPLOAD CONTAINER: contains both Vue flow (submitImage) and small uploadImage flow -->
+    <div class="container upload-container text-center">
+      <h2 class="text-dark">Upload Crop Image</h2>
+
+      <p class="upload-instructions mb-4">
+        Please upload a clear image of the diseased part of your crop.<br/>
+        Our AI will analyze it and suggest the disease name and treatment.
+      </p>
+
+      <!-- Clickable dashed area triggers hidden file input (Vue ref + id used for vanilla JS) -->
+      <label class="custom-file-input" @click="$refs.fileInput.click()">
+        Click or tap here to select an image from your device
+      </label>
+
+      <!-- IMPORTANT: single file input used by both Vue (ref) and uploadImage (id) -->
+      <input type="file" ref="fileInput" id="fileInput" class="form-control" accept="image/*" @change="handleFileChange" />
+
+      <!-- Selected file name shown by Vue -->
+      <div id="fileName" class="text-success mt-2">{{ selectedFileName }}</div>
+
+      <!-- Vue image preview binding (the same preview div is used for both flows) -->
+      <div id="preview" class="preview" v-if="imagePreview">
+        <img :src="imagePreview" alt="Preview">
+      </div>
+
+      <!-- Buttons: Vue submitImage calls external health_assessment; uploadImage calls /predict -->
+      <div class="d-flex justify-content-center gap-3 mt-3">
+        <button class="btn btn-dark px-4 py-2" @click="submitImage">Submit Image (Vue)</button>
+        <button class="btn btn-success px-4 py-2" onclick="uploadImage()">Predict Disease (Flask)</button>
+      </div>
+
+      <!-- Small-program result area (used by the plain uploadImage) -->
+      <h3 id="result" class="mt-3"></h3>
+      <h4 id="remedy"></h4>
+
+      <!-- Vue-driven loading indicator + result card (keeps the original layout) -->
+      <div class="mt-4" v-if="loading">
+        <div class="spinner-border text-success" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-2 text-success fw-semibold">Analyzing image using AI...</p>
+      </div>
+
+      <div class="mt-4" v-if="result">
+        <div v-if="result.diseaseName && result.treatment" class="alert alert-success">
+          <h5 class="fw-bold">🌱 Disease Identified:</h5>
+          <p><strong>{{ result.diseaseName }}</strong></p>
+
+          <h6 class="mt-3 fw-bold">🧪 Treatment:</h6>
+          <p>{{ result.treatment }}</p>
+        </div>
+
+        <div v-else class="alert alert-warning">
+          <h5 class="fw-bold">🌿 No clear disease identified</h5>
+          <p>Try uploading a clearer image or another part of the plant.</p>
+        </div>
+
+        <div class="alert alert-secondary mt-3" v-if="showDebug">
+          <h6>🧬 Full API Response:</h6>
+          <pre>{{ result }}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Awareness section unchanged -->
+    <div id="awareness" class="container my-5">
+      <h2 class="fw-bold text-dark mb-4">Crop Disease Awareness & Care</h2>
+
+      <p class="text-dark fs-5">
+        Healthy crops are essential for sustainable farming. Early detection and regular monitoring can significantly reduce losses and improve crop yield.
+      </p>
+
+      <p class="text-dark fw-semibold fs-5">
+        Key practices to follow:
+      </p>
+
+      <div class="row">
+        <div class="col-md-6 mb-3" data-aos="fade-up">
+          <div class="p-3 rounded card-box">
+            <strong>Inspect Regularly</strong><br>
+            Examine crops weekly for signs such as yellowing, leaf spots, wilting, or any unusual symptoms.
+          </div>
+        </div>
+        <div class="col-md-6 mb-3" data-aos="fade-up" data-aos-delay="100">
+          <div class="p-3 rounded card-box">
+            <strong>Capture Symptoms</strong><br>
+            Take clear photos of any visible disease signs and upload them through the AgriCure portal for quick AI analysis.
+          </div>
+        </div>
+        <div class="col-md-6 mb-3" data-aos="fade-up" data-aos-delay="200">
+          <div class="p-3 rounded card-box">
+            <strong>Isolate Affected Plants</strong><br>
+            Immediately remove and dispose of infected plants to prevent the spread to healthy crops.
+          </div>
+        </div>
+        <div class="col-md-6 mb-3" data-aos="fade-up" data-aos-delay="300">
+          <div class="p-3 rounded card-box">
+            <strong>Test Soil Regularly</strong><br>
+            Conduct soil health checks to detect nutrient deficiencies or pathogens that could affect crop growth.
+          </div>
+        </div>
+        <div class="col-md-6 mb-3" data-aos="fade-up" data-aos-delay="400">
+          <div class="p-3 rounded card-box">
+            <strong>Use Proper Watering Techniques</strong><br>
+            Avoid overwatering and ensure proper drainage to prevent fungal infections and root rot.
+          </div>
+        </div>
+        <div class="col-md-6 mb-3" data-aos="fade-up" data-aos-delay="500">
+          <div class="p-3 rounded card-box">
+            <strong>Apply Safe Treatments</strong><br>
+            Use recommended bio-pesticides or natural remedies like neem extracts for managing pests and diseases.
+          </div>
+        </div>
+        <div class="col-md-6 mb-3" data-aos="fade-up" data-aos-delay="600">
+          <div class="p-3 rounded card-box">
+            <strong>Set Reminders</strong><br>
+            Schedule regular crop health checks using the AgriCure in-app calendar to stay consistent.
+          </div>
+        </div>
+        <div class="col-md-6 mb-3" data-aos="fade-up" data-aos-delay="700">
+          <div class="p-3 rounded card-box">
+            <strong>Consult Agricultural Experts</strong><br>
+            When in doubt, consult professionals via the AgriCure “Consult Expert” section for tailored advice.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-highlight mt-4 text-success fw-semibold fs-5">
+        Timely care and regular observation protect your crops, reduce loss, and ensure healthy harvests with the support of AgriCure❤!!!
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script>AOS.init();</script>
+
+  <!-- Vue app + helpers -->
+  <script>
+  const { createApp, ref } = Vue;
+
+  createApp({
+    setup() {
+      const fileInput = ref(null);
+      const selectedFileName = ref('');
+      const imagePreview = ref('');
+      const loading = ref(false);
+      const result = ref(null);
+      const showDebug = ref(false);
+
+      const handleFileChange = () => {
+        const files = fileInput.value.files;
+        if (files && files.length > 0) {
+          selectedFileName.value = `Selected: ${files[0].name}`;
+          imagePreview.value = URL.createObjectURL(files[0]);
+          // also populate the plain preview element (keeps both flows consistent)
+          const previewDiv = document.getElementById('preview');
+          if (previewDiv) previewDiv.innerHTML = `<img src="${imagePreview.value}" alt="Preview">`;
+        } else {
+          selectedFileName.value = '';
+          imagePreview.value = '';
+          const previewDiv = document.getElementById('preview');
+          if (previewDiv) previewDiv.innerHTML = '';
+        }
+      };
+
+      const submitImage = async () => {
+        const files = fileInput.value.files;
+        if (!files || !files.length) return alert("Select an image.");
+
+        loading.value = true;
+        result.value = null;
+
+        const base64 = await toBase64(files[0]);
+
+        try {
+          // NOTE: this is your original Vue flow that calls local 3000 API.
+          const response = await fetch("http://localhost:3000/api/health_assessment", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ image: base64 })
+          });
+
+          const data = await response.json();
+          console.log("🧬 Full response from server:", data);
+
+          const disease = data.health_assessment?.diseases?.[0];
+          if (disease) {
+            result.value = {
+              diseaseName: disease.name || "Unknown disease",
+              treatment:
+                disease.treatment?.biological ||
+                disease.treatment?.chemical ||
+                disease.treatment?.prevention ||
+                "No treatment info available."
+            };
+          } else {
+            result.value = {
+              diseaseName: "No disease detected",
+              treatment: "Try clearer image or healthy plant."
+            };
+          }
+        } catch (err) {
+          console.error("❌ Error analyzing image:", err);
+          alert("Error analyzing image. Try again later.");
+        }
+
+        loading.value = false;
+      };
+
+      const toBase64 = file =>
+        new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(file);
+          reader.onload = () => resolve(reader.result.split(',')[1]); // Get only base64 without the data URL prefix
+          reader.onerror = reject;
+        });
+
+      return {
+        fileInput,
+        selectedFileName,
+        imagePreview,
+        loading,
+        result,
+        showDebug,
+        handleFileChange,
+        submitImage
+      };
+    }
+  }).mount('#app');
+
+  // Plain JS small program: sends to /predict (Flask)
+  function uploadImage() {
+    const fileElem = document.getElementById('fileInput');
+    if (!fileElem) {
+      alert("File input not found");
+      return;
+    }
+    let file = fileElem.files[0];
+    if (!file) {
+      alert("Please select an image!");
+      return;
+    }
+
+    // Show preview (also updates preview div)
+    let reader = new FileReader();
+    reader.onload = function(e) {
+      const previewDiv = document.getElementById('preview');
+      if (previewDiv) previewDiv.innerHTML =
+        `<img src="${e.target.result}" width="200" style="margin:10px;border-radius:10px;">`;
+    };
+    reader.readAsDataURL(file);
+
+    // Prepare and send FormData to Flask /predict endpoint
+    let formData = new FormData();
+    formData.append('file', file);
+
+    fetch('/predict', {
+      method: 'POST',
+      body: formData
+    })
+    .then(res => {
+      if (!res.ok) throw new Error("Server returned " + res.status);
+      return res.json();
+    })
+    .then(data => {
+      // Fill small-program result elements
+      document.getElementById('result').innerText = "🧠 Disease: " + (data.disease || "Unknown");
+      document.getElementById('remedy').innerText = "💡 Remedy: " + (data.remedy || "No remedy available.");
+      // Also mirror results into Vue result object if desired (keeps UI consistent)
+      try {
+        const vueApp = document.querySelector('#app');
+        // if Vue result exists, set it (safe guard)
+        const vm = vueApp && vueApp.__vue_app__;
+      } catch (e) {
+        // ignore
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Error connecting to model: " + err.message);
+    });
+  }
+  </script>
+
+  <!-- 🌿 AgriCure Chatbot Section -->
+<!-- 🌿 AgriCure Chatbot Section -->
+<section id="chatbot" class="container my-5 p-4 rounded-4 shadow-lg"
+         style="background: linear-gradient(135deg, #f4fff4, #ffffff); border: 1px solid #cdeccd;">
+  <div class="text-center mb-4">
+    <h2 class="fw-bold text-success"><i class="bi bi-robot"></i> AgriCure AI ChatBot</h2>
+    <p class="text-muted">Chat with our AI assistant about crop health, diseases, and remedies 🌾</p>
+  </div>
+
+  <div class="chat-container border rounded-4 shadow-sm bg-white p-0 mx-auto"
+       style="max-width: 700px; overflow: hidden;">
+    <div id="chat-box" class="p-4"
+         style="height: 420px; overflow-y: auto; background-color: #f9fff9; scroll-behavior: smooth;">
+      <div class="bot-message d-flex mb-3">
+        <div class="bot-icon bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-2"
+             style="width: 36px; height: 36px;"><i class="bi bi-robot"></i></div>
+        <div class="chat-bubble bot-bubble">
+          👋 Hi! I’m <b>AgriCure Assistant</b>. How can I help you today?
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input d-flex p-3 border-top bg-light">
+      <input type="text" id="user-input" class="form-control rounded-start-pill border-success shadow-sm me-2"
+             placeholder="Ask about diseases, remedies, or prevention..." style="font-size: 0.95rem;">
+      <button id="send-btn" class="btn btn-success rounded-end-pill px-4 shadow-sm">
+        <i class="bi bi-send-fill fs-5"></i>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- 🌾 Chatbot Styles -->
+<style>
+  .chat-bubble {
+    display: inline-block;
+    padding: 10px 15px;
+    border-radius: 16px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    max-width: 75%;
+    animation: fadeIn 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  }
+  .bot-bubble {
+    background: linear-gradient(135deg, #198754, #20c997);
+    color: #fff;
+    border-bottom-left-radius: 4px;
+  }
+  .user-bubble {
+    background: #e7fbe7;
+    color: #212529;
+    border-bottom-right-radius: 4px;
+  }
+  .bot-icon {
+    font-size: 1rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  .user-icon {
+    background-color: #b6f0b4;
+    color: #198754;
+  }
+  .timestamp {
+    font-size: 0.75rem;
+    color: #999;
+    margin-top: 2px;
+  }
+  .typing-indicator {
+    display: inline-block;
+    width: 36px;
+    text-align: center;
+  }
+  .typing-indicator span {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin: 0 2px;
+    background: #198754;
+    border-radius: 50%;
+    animation: blink 1.4s infinite both;
+  }
+  .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0.2; }
+    40% { opacity: 1; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+<!-- 🤖 Chatbot Script (Connected to Flask backend) -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const chatBox = document.getElementById("chat-box");
+  const userInput = document.getElementById("user-input");
+  const sendBtn = document.getElementById("send-btn");
+
+  sendBtn.addEventListener("click", sendMessage);
+  userInput.addEventListener("keypress", e => { if (e.key === "Enter") sendMessage(); });
+
+  function sendMessage() {
+    const message = userInput.value.trim();
+    if (!message) return;
+
+    appendMessage(message, "user");
+    userInput.value = "";
+
+    showTyping();
+
+    fetch("/chatbot", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    })
+      .then(res => res.json())
+      .then(data => {
+        hideTyping();
+        appendMessage(data.reply, "bot");
+      })
+      .catch(() => {
+        hideTyping();
+        appendMessage("⚠️ Server error, please try again later.", "bot");
+      });
+  }
+
+  function appendMessage(text, sender) {
+    const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const msgDiv = document.createElement("div");
+    msgDiv.classList.add(sender === "user" ? "user-message" : "bot-message", "d-flex", "mb-3");
+
+    if (sender === "user") {
+      msgDiv.innerHTML = `
+        <div class="flex-grow-1 text-end">
+          <div class="chat-bubble user-bubble d-inline-block">${text}</div>
+          <div class="timestamp">${time}</div>
+        </div>
+        <div class="user-icon rounded-circle ms-2 d-flex align-items-center justify-content-center"
+             style="width: 36px; height: 36px;"><i class="bi bi-person-fill"></i></div>`;
+    } else {
+      msgDiv.innerHTML = `
+        <div class="bot-icon bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-2"
+             style="width: 36px; height: 36px;"><i class="bi bi-robot"></i></div>
+        <div>
+          <div class="chat-bubble bot-bubble">${text.replace(/\n/g, "<br>")}</div>
+          <div class="timestamp">${time}</div>
+        </div>`;
+    }
+    chatBox.appendChild(msgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  // Typing animation
+  function showTyping() {
+    const typingDiv = document.createElement("div");
+    typingDiv.id = "typing";
+    typingDiv.classList.add("bot-message", "d-flex", "mb-3");
+    typingDiv.innerHTML = `
+      <div class="bot-icon bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-2"
+           style="width: 36px; height: 36px;"><i class="bi bi-robot"></i></div>
+      <div class="chat-bubble bot-bubble">
+        <div class="typing-indicator"><span></span><span></span><span></span></div>
+      </div>`;
+    chatBox.appendChild(typingDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+  function hideTyping() {
+    const typingDiv = document.getElementById("typing");
+    if (typingDiv) typingDiv.remove();
+  }
+});
+</script>
+
+
+</body>
+</html>
